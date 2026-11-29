@@ -978,6 +978,8 @@ const uiState = {
     search: "",
     sort: "newest",
     selectedNoteId: null,
+    editorMode: "view",
+    viewer: null,
     mobileView: "list",
     focusNoteId: null,
     focusEditorHeading: false,
@@ -1881,6 +1883,7 @@ async function newNote() {
     });
 
     uiState.selectedNoteId = portableId;
+    uiState.editorMode = "edit";
     uiState.mobileView = "editor";
     uiState.focusEditorHeading = true;
     await resetOfflineList({ focusHeading: false });
@@ -1894,6 +1897,11 @@ async function renderList() {
 
     if (heading) {
         heading.textContent = uiState.view === "trash" ? "Trash" : "Notes";
+    }
+
+    const newNoteButton = document.getElementById("new-note-button");
+    if (newNoteButton) {
+        newNoteButton.style.display = uiState.view === "trash" ? "none" : "";
     }
 
     if (!container || !runtime.db) {
@@ -1930,6 +1938,7 @@ async function renderList() {
                 class: `block min-h-11 w-full px-4 py-3 text-left focus-visible:outline-3 focus-visible:outline-offset-4 ${active ? "bg-zinc-700" : "hover:bg-zinc-700/40"}`,
                 onclick: () => {
                     uiState.selectedNoteId = note.portable_id;
+                    uiState.editorMode = "view";
                     uiState.mobileView = "editor";
                     uiState.focusNoteId = note.portable_id;
                     uiState.focusEditorHeading = true;
@@ -2439,6 +2448,90 @@ async function renderEditor() {
 
     const note = uiState.selectedNoteId ? await runtime.db.notes.get(uiState.selectedNoteId) : null;
 
+    if (uiState.viewer) {
+        uiState.viewer.destroy();
+        uiState.viewer = null;
+    }
+
+    if (note && uiState.editorMode === "view") {
+        if (uiState.editor) {
+            uiState.editor.destroy();
+            uiState.editor = null;
+        }
+
+        if (uiState.editorToolbar) {
+            uiState.editorToolbar.destroy();
+            uiState.editorToolbar = null;
+        }
+
+        const viewer = createTiptapComponent(note.content ?? "", { editable: false, label: "Note content" });
+        const viewMount = el("div", { class: "min-h-[180px]", "aria-label": "Note content" });
+        const heading = el("h2", {
+            id: "note-editor-heading",
+            tabindex: "-1",
+            class: "text-3xl font-semibold focus:outline-none",
+            text: note.title || "Untitled Note",
+        });
+
+        panel.replaceChildren(
+            el("div", { class: "space-y-3" }, [
+                el("div", { class: "flex items-center gap-3" }, [
+                    el("button", {
+                        type: "button",
+                        class: "min-h-11 rounded-lg border px-3 py-2 text-sm font-medium lg:hidden",
+                        text: "Back to notes",
+                        onclick: backToNoteList,
+                    }),
+                    heading,
+                ]),
+                viewMount,
+                el("div", { class: "flex flex-wrap items-center gap-2" }, [
+                    el("button", {
+                        type: "button",
+                        class: "min-h-11 rounded-lg bg-black px-4 py-2 text-sm font-medium text-white",
+                        text: "Edit",
+                        onclick: async () => {
+                            uiState.editorMode = "edit";
+                            await renderEditor();
+                        },
+                    }),
+                    note.deleted_at
+                        ? el("button", {
+                            type: "button",
+                            class: "min-h-11 rounded-lg border px-3 py-2 text-sm font-medium",
+                            text: "Restore",
+                            onclick: async () => {
+                                await restoreNote(note.portable_id);
+                            },
+                        })
+                        : el("button", {
+                            type: "button",
+                            class: "min-h-11 rounded-lg border px-3 py-2 text-sm font-medium",
+                            text: "Move to Trash",
+                            onclick: async () => {
+                                await trashNote(note.portable_id);
+                            },
+                        }),
+                ]),
+            ]),
+        );
+
+        viewer.$refs = { editor: viewMount };
+        viewer.init();
+        uiState.viewer = viewer;
+        uiState.editorNoteId = note.portable_id;
+        uiState.editorMount = viewMount;
+        uiState.editorDeletedAt = note.deleted_at ?? null;
+        updateMobileView();
+
+        if (uiState.focusEditorHeading) {
+            heading.focus();
+            uiState.focusEditorHeading = false;
+        }
+
+        return;
+    }
+
     if (!note) {
         if (uiState.editor) {
             uiState.editor.destroy();
@@ -2560,9 +2653,8 @@ async function renderEditor() {
                                 folder_portable_id: folderId,
                             });
 
-                            document.getElementById("note-title")?.removeAttribute("aria-invalid");
-                            document.getElementById("note-title-error")?.classList.add("hidden");
-                            uiState.editor?.focus();
+                            uiState.editorMode = "view";
+                            await renderEditor();
                         },
                     }),
                     note.deleted_at
@@ -2712,6 +2804,7 @@ async function captureThought() {
 
     area.value = "";
     uiState.selectedNoteId = portableId;
+    uiState.editorMode = "edit";
     uiState.mobileView = "editor";
     uiState.focusEditorHeading = true;
     await resetOfflineList({ focusHeading: false });
@@ -2782,6 +2875,13 @@ function mountShell() {
                                 tabindex: "-1",
                                 class: "text-lg font-semibold focus:outline-none",
                                 text: uiState.view === "trash" ? "Trash" : "Notes",
+                            }),
+                            el("button", {
+                                id: "new-note-button",
+                                type: "button",
+                                class: "min-h-11 rounded-lg bg-black px-4 py-2 text-sm font-medium text-white",
+                                text: "New note",
+                                onclick: newNote,
                             }),
                         ]),
                         el("div", { class: "mb-6 grid gap-3 sm:grid-cols-[minmax(0,1fr)_12rem]" }, [

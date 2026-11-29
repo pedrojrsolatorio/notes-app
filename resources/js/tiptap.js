@@ -49,10 +49,13 @@ export function createTiptapEditor(element, content = "", options = {}) {
 
         content,
 
+        editable: options.editable ?? true,
+
         editorProps: {
             attributes: {
-                role: "textbox",
-                "aria-multiline": "true",
+                ...(options.editable === false
+                    ? { role: "article" }
+                    : { role: "textbox", "aria-multiline": "true" }),
                 "aria-label": options.label ?? "Note content",
             },
 

@@ -58,6 +58,24 @@ test('saves note edits with content and folder', function () {
     ]);
 });
 
+test('opening a note shows a read only view until edit is requested', function () {
+    $user = User::factory()->create();
+    $note = $user->notes()->create(['title' => 'Read first', 'content' => '<p>Body</p>']);
+
+    $this->actingAs($user);
+
+    Livewire::test('notes.index')
+        ->call('selectNote', $note->id)
+        ->assertSet('isEditing', false)
+        ->assertSeeHtml('wire:click="editNote"')
+        ->assertSeeHtml('data-notes-editor style="display: none"')
+        ->call('editNote')
+        ->assertSet('isEditing', true)
+        ->assertSeeHtml('data-notes-editor style="display: block"')
+        ->call('saveNote', '<p>Body</p>')
+        ->assertSet('isEditing', false);
+});
+
 test('saving a note with no folder stores null folder', function () {
     $user = User::factory()->create();
     $note = $user->notes()->create(['title' => 'Old', 'content' => 'old']);
@@ -1354,6 +1372,22 @@ test('shows an error toast and keeps the note unchanged when saving fails valida
         'title' => 'Original',
         'content' => 'original',
     ]);
+});
+
+test('creating a note opens the editor for the new note', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user);
+
+    $component = Livewire::test('notes.index')
+        ->call('createNote');
+
+    $note = $user->notes()->latest('id')->firstOrFail();
+
+    $component
+        ->assertSet('selectedNoteId', $note->id)
+        ->assertSet('isEditing', true)
+        ->assertSeeHtml('data-notes-editor style="display: block"');
 });
 
 test('shows a success toast when creating a note', function () {

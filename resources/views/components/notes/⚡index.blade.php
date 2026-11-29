@@ -217,6 +217,8 @@ new class extends Component
 
     public ?int $selectedNoteId = null;
 
+    public bool $isEditing = false;
+
     public ?int $noteFolderId = null;
 
     public bool $isTrashView = false;
@@ -457,8 +459,19 @@ new class extends Component
         $this->title = $note->title;
         $this->content = $note->content ?? '';
         $this->noteFolderId = $note->folder_id;
+        $this->isEditing = false;
 
         $this->dispatch('note-selected');
+    }
+
+    public function editNote(): void
+    {
+        if (! $this->selectedNoteId) {
+            return;
+        }
+
+        $this->isEditing = true;
+        $this->dispatch('focus-target', id: 'note-title');
     }
 
     public function saveNote(string $content = ''): void
@@ -487,6 +500,7 @@ new class extends Component
             'folder_id' => $validated['noteFolderId'],
         ]);
 
+        $this->isEditing = false;
         $this->resetNoteList(focus: false);
         $this->dispatch('note-saved');
         Flux::toast(variant: 'success', text: __('Note saved.'));
@@ -496,12 +510,19 @@ new class extends Component
     {
         $user = auth()->user();
 
-        $user->notes()->create([
+        $note = $user->notes()->create([
             'title' => 'Untitled Note',
             'content' => '',
         ]);
 
         $this->resetNoteList(focus: false);
+        $this->selectedNoteId = $note->id;
+        $this->title = $note->title;
+        $this->content = $note->content ?? '';
+        $this->noteFolderId = $note->folder_id;
+        $this->isEditing = true;
+        $this->dispatch('note-selected');
+        $this->dispatch('focus-target', id: 'note-title');
         Flux::toast(variant: 'success', text: __('Note created.'));
     }
 
@@ -700,6 +721,7 @@ new class extends Component
         $this->isTrashView = true;
         $this->selectedFolderId = null;
         $this->selectedNoteId = null;
+        $this->isEditing = false;
         $this->title = '';
         $this->content = '';
         $this->noteFolderId = null;
@@ -885,6 +907,7 @@ new class extends Component
         }
 
         $this->selectedNoteId = $draft['id'];
+        $this->isEditing = true;
         $this->title = $draft['title'];
         $this->content = $draft['content'];
         $this->noteFolderId = $draft['folder_id'];
@@ -1506,7 +1529,25 @@ new class extends Component
             </div>
 
             @if ($selectedNote)
-                <div data-notes-editor class="mt-8 min-w-0 rounded-xl border p-6 sm:p-8 lg:mt-0" :class="mobileView === 'list' ? 'max-lg:hidden' : ''">
+                @if (! $isEditing)
+                    <div data-notes-view class="mt-8 min-w-0 rounded-xl border p-6 sm:p-8 lg:mt-0" :class="mobileView === 'list' ? 'max-lg:hidden' : ''">
+                        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+                            <h2 class="text-3xl font-semibold">{{ $selectedNote->title }}</h2>
+                            <flux:button type="button" wire:click="editNote"
+                                class="min-h-11 rounded-lg border px-4 py-2 text-sm font-medium">
+                                {{ __('Edit') }}
+                            </flux:button>
+                        </div>
+
+                        <div wire:ignore wire:key="note-view-{{ $selectedNoteId }}"
+                            x-data="createTiptapComponent(@js($content), { label: @js(__('Note content')), editable: false })">
+                            <div x-ref="editor" class="min-h-[180px]" aria-label="{{ __('Note content') }}"></div>
+                        </div>
+                    </div>
+                @endif
+
+                <div data-notes-editor style="display: {{ $isEditing ? 'block' : 'none' }}"
+                    class="mt-8 min-w-0 rounded-xl border p-6 sm:p-8 lg:mt-0" :class="mobileView === 'list' ? 'max-lg:hidden' : ''">
                     <div class="mb-4 flex items-center gap-3">
                         <button type="button" x-on:click="backToList()"
                             class="min-h-11 rounded-lg border px-3 py-2 text-sm font-medium lg:hidden">
