@@ -1210,27 +1210,18 @@ new class extends Component
     x-on:focus-target.window="focusTarget($event.detail.id)"
     x-on:note-saved.window="$nextTick(() => document.querySelector('#note-editor .ProseMirror')?.focus())"
     x-on:validation-failed.window="focusValidationField($event.detail.field)"
+    data-notes-root
 >
     <h1 class="sr-only">{{ $isTrashView ? __('Trash') : __('Notes') }}</h1>
 
-    <div class="mb-4 flex flex-wrap items-center gap-3">
-        <p role="status" aria-live="polite" aria-atomic="true"
-            class="inline-flex items-center gap-2 text-sm text-zinc-500 dark:text-zinc-400">
-            <span class="h-2 w-2 rounded-full"
-                :class="connectionStatus === @js(__('Online')) ? 'bg-emerald-600' : 'bg-amber-600'"
-                aria-hidden="true"></span>
-            <span x-text="connectionStatus"></span>
-        </p>
+    <p role="status" aria-live="polite" aria-atomic="true" class="sr-only">
+        <span x-text="connectionStatus"></span>
+    </p>
 
-        <span wire:loading wire:target="saveNote" aria-hidden="true" class="text-sm text-zinc-500 dark:text-zinc-400">
-            {{ __('Saving…') }}
-        </span>
-    </div>
-
-    <div class="flex flex-col gap-6 md:flex-row">
+    <div data-notes-columns class="flex flex-col gap-6 md:flex-row">
 
         {{-- Folders --}}
-        <aside class="min-w-0 shrink-0 space-y-1 border-e border-zinc-200 bg-zinc-50 p-3 dark:border-zinc-700 dark:bg-zinc-800"
+        <aside data-notes-folders class="min-w-0 shrink-0 space-y-1 border-e border-zinc-200 bg-zinc-50 p-3 dark:border-zinc-700 dark:bg-zinc-800"
             :class="sidebarCollapsed ? 'lg:w-16 lg:p-2' : 'md:w-48 lg:w-56'"
             aria-labelledby="folders-heading">
             <div class="hidden justify-end lg:flex"
@@ -1313,8 +1304,8 @@ new class extends Component
         </aside>
 
         {{-- Notes --}}
-        <section class="min-w-0 flex-1 lg:grid lg:grid-cols-[minmax(16rem,22rem)_minmax(0,1fr)] lg:items-start lg:gap-6" aria-labelledby="note-list-heading">
-            <div class="min-w-0" data-note-list :class="mobileView === 'editor' ? 'max-lg:hidden' : ''">
+        <section data-notes-section class="min-w-0 flex-1 lg:grid lg:grid-cols-[minmax(16rem,22rem)_minmax(0,1fr)] lg:items-start lg:gap-6" aria-labelledby="note-list-heading">
+            <div data-notes-list class="min-w-0" data-note-list :class="mobileView === 'editor' ? 'max-lg:hidden' : ''">
             <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
                 <h2 id="note-list-heading" x-ref="noteListHeading" tabindex="-1" class="text-lg font-semibold focus:outline-none">
                     {{ $isTrashView ? __('Trash') : __('Notes') }}
@@ -1515,7 +1506,7 @@ new class extends Component
             </div>
 
             @if ($selectedNote)
-                <div class="mt-8 min-w-0 rounded-xl border p-6 sm:p-8 lg:mt-0" :class="mobileView === 'list' ? 'max-lg:hidden' : ''">
+                <div data-notes-editor class="mt-8 min-w-0 rounded-xl border p-6 sm:p-8 lg:mt-0" :class="mobileView === 'list' ? 'max-lg:hidden' : ''">
                     <div class="mb-4 flex items-center gap-3">
                         <button type="button" x-on:click="backToList()"
                             class="min-h-11 rounded-lg border px-3 py-2 text-sm font-medium lg:hidden">
@@ -1869,11 +1860,15 @@ new class extends Component
                         @enderror
                     </div>
 
-                    <div class="mt-4 flex flex-wrap gap-2">
+                    <div class="mt-4 flex flex-wrap items-center gap-2">
                         <button type="button" @click="$dispatch('save-note-requested')"
                             class="min-h-11 rounded-lg bg-black px-4 py-2 text-sm font-medium text-white">
                             {{ __('Save') }}
                         </button>
+
+                        <span wire:loading wire:target="saveNote" aria-hidden="true" class="text-sm text-zinc-500 dark:text-zinc-400">
+                            {{ __('Saving…') }}
+                        </span>
 
                         <button type="button" wire:click="deleteNote" wire:confirm="{{ __('Move this to Trash?') }}"
                             class="min-h-11 rounded-lg border px-4 py-2 text-sm font-medium">
