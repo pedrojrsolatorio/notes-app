@@ -4,18 +4,20 @@
         @include('partials.head')
         <style>
             @media (min-width: 768px) {
-                body[data-notes-shell] { height: 100dvh; overflow: hidden; }
-                body[data-notes-shell] #main-content { display: flex; flex: 1 1 auto; min-height: 0; overflow: hidden; }
-                body[data-notes-shell] [data-notes-root] { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; }
-                body[data-notes-shell] [data-notes-columns] { display: flex; flex: 1 1 auto; flex-direction: row; min-height: 0; }
+                html { height: 100dvh; overflow: hidden; }
+                body[data-notes-shell] { display: flex; flex-direction: column; height: 100dvh; max-height: 100dvh; min-height: 0; overflow: hidden; }
+                body[data-notes-shell] #main-content { display: flex; flex: 1 1 auto; height: 100%; max-height: 100%; min-height: 0; overflow: hidden; }
+                body[data-notes-shell] [data-notes-root] { display: flex; flex: 1 1 auto; width: 100%; height: 100%; max-height: 100%; flex-direction: column; min-height: 0; overflow: hidden; }
+                body[data-notes-shell] [data-notes-columns] { display: flex; flex: 1 1 auto; height: 100%; max-height: 100%; flex-direction: row; min-height: 0; overflow: hidden; }
                 body[data-notes-shell] [data-notes-folders] { min-height: 0; overflow-y: auto; }
-                body[data-notes-shell] [data-notes-section] { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+                body[data-notes-shell] [data-notes-section] { flex: 1 1 auto; align-self: stretch; height: 100%; max-height: 100%; min-height: 0; overflow-y: auto; }
             }
 
             @media (min-width: 1024px) {
-                body[data-notes-shell] [data-notes-section] { display: grid; grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr); align-items: stretch; gap: 1.5rem; overflow: hidden; }
+                body[data-notes-shell] [data-notes-section] { display: grid; grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); align-items: stretch; gap: 1.5rem; overflow: hidden; }
                 body[data-notes-shell] [data-notes-list],
-                body[data-notes-shell] [data-notes-editor] { min-height: 0; overflow-y: auto; }
+                body[data-notes-shell] [data-notes-view],
+                body[data-notes-shell] [data-notes-editor] { height: 100%; max-height: 100%; min-height: 0; overflow-y: auto; }
             }
         </style>
     </head>

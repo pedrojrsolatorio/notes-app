@@ -2865,6 +2865,7 @@ function mountShell() {
                     el("nav", { id: "folder-list", class: "space-y-1" }),
                 ]),
                 el("section", {
+                    id: "content-section",
                     class: "min-w-0 flex-1 lg:grid lg:grid-cols-[minmax(16rem,22rem)_minmax(0,1fr)] lg:items-start lg:gap-6",
                     "aria-labelledby": "note-list-heading",
                 }, [
@@ -2923,7 +2924,7 @@ function mountShell() {
                             "aria-atomic": "true",
                             "data-status-message-id": "0",
                         }),
-                        el("div", { id: "note-list", class: "lg:max-h-[70vh] lg:overflow-auto" }),
+                        el("div", { id: "note-list", class: "min-w-0" }),
                     ]),
                     el("div", { id: "editor-panel", class: "min-w-0 rounded-xl border p-6 sm:p-8" }),
                 ]),
