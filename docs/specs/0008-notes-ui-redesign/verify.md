@@ -23,7 +23,7 @@ Steps for `/check verify` after the build. Run the browser checks with a real br
 
 ## Browser: `/app` (dark only)
 
-14. Same view then Edit flow, sidebar, New note action in the list header (hidden in Trash), list, editor, toolbar, states, and independently scrolling panes at large widths as `/notes`, using the same token classes; folder rename and delete still use the native `prompt` and `confirm` dialogs (**AC-9**).
+14. Same view then Edit flow, sidebar, New note action in the list header (hidden in Trash), list, editor, toolbar, states, and independently scrolling panes at large widths as `/notes`, using the same token classes; `Open in browser` opens `/notes` in a new tab while the `/app` window stays put, and `/notes` has `Open app` to reach `/app`; folder rename and delete still use the native `prompt` and `confirm` dialogs (**AC-9**).
 15. Offline check (DevTools offline): shell loads, list opens, a note edits and saves locally, sync status and the sign in path still behave (**AC-9**).
 16. No Dexie, sync, or service worker logic changed: `git diff` on `resources/js/offline-app.js` touches presentation only, and the test suite passes, confirms it (**AC-9**).
 

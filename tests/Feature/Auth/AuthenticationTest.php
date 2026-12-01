@@ -9,6 +9,33 @@ test('login screen can be rendered', function () {
     $response->assertOk();
 });
 
+test('signed in users opening the app sign in link return to the app', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->get('/login?redirect=/app')
+        ->assertRedirect(route('pwa.notes', absolute: false));
+});
+
+test('signed in users opening login go to notes', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->get(route('login'))
+        ->assertRedirect(route('notes.index', absolute: false));
+});
+
+test('signing in from the app returns to the app', function () {
+    $user = User::factory()->create();
+
+    $this->get('/login?redirect=/app')->assertOk();
+
+    $this->post(route('login.store'), [
+        'email' => $user->email,
+        'password' => 'password',
+    ])->assertRedirect(route('pwa.notes', absolute: false));
+});
+
 test('users can authenticate using the login screen', function () {
     $user = User::factory()->create();
 

@@ -2826,7 +2826,16 @@ function mountShell() {
         el("div", { id: "offline-shell", class: "mx-auto flex min-h-screen max-w-6xl flex-col gap-6 p-6" }, [
             el("header", { class: "flex flex-wrap items-center justify-between gap-3" }, [
                 el("h1", { class: "text-lg font-semibold", text: "Notes" }),
-                el("div", { id: "status-bar", class: "flex flex-wrap items-center gap-3 text-sm" }),
+                el("div", { class: "flex flex-wrap items-center gap-3 text-sm" }, [
+                    el("a", {
+                        href: "/notes",
+                        target: "_blank",
+                        rel: "noopener noreferrer",
+                        class: "inline-flex min-h-11 items-center rounded-lg border px-3 py-2 text-sm font-medium",
+                        text: "Open in browser",
+                    }),
+                    el("div", { id: "status-bar", class: "flex flex-wrap items-center gap-3 text-sm" }),
+                ]),
             ]),
             el("div", { id: "status-notices", class: "flex flex-col gap-2", role: "status", "aria-live": "polite" }),
             el("div", { id: "update-banner", class: "hidden" }),
