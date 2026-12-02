@@ -32,6 +32,33 @@
             body[data-app-shell] #editor-panel { height: 100%; max-height: 100%; min-height: 0; overflow-y: auto; }
             body[data-app-shell] #note-list { max-height: none; overflow: visible; }
         }
+
+        #app-sidebar,
+        #note-list-wrapper,
+        #editor-panel {
+            scrollbar-width: thin;
+            scrollbar-color: var(--color-zinc-300) transparent;
+        }
+
+        #app-sidebar::-webkit-scrollbar,
+        #note-list-wrapper::-webkit-scrollbar,
+        #editor-panel::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        #app-sidebar::-webkit-scrollbar-track,
+        #note-list-wrapper::-webkit-scrollbar-track,
+        #editor-panel::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        #app-sidebar::-webkit-scrollbar-thumb,
+        #note-list-wrapper::-webkit-scrollbar-thumb,
+        #editor-panel::-webkit-scrollbar-thumb {
+            background: var(--color-zinc-300);
+            border-radius: 9999px;
+        }
     </style>
 </head>
 <body data-app-shell class="min-h-screen bg-zinc-900 text-zinc-100" data-user-id="{{ auth()->id() }}">
