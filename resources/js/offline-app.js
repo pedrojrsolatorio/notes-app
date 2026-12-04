@@ -2485,6 +2485,12 @@ async function renderEditor() {
                     heading,
                 ]),
                 viewMount,
+                note.attachments?.length
+                    ? el("div", {
+                        class: "rounded-lg bg-zinc-800 p-3 text-sm text-zinc-400",
+                        text: `${note.attachments.length} attachment${note.attachments.length === 1 ? "" : "s"} on the server. Attachments need a connection to view.`,
+                    })
+                    : null,
                 el("div", { class: "flex flex-wrap items-center gap-2" }, [
                     el("button", {
                         type: "button",
@@ -2823,7 +2829,7 @@ function mountShell() {
             class: "fixed start-4 top-4 z-[100] -translate-y-24 rounded-lg bg-black px-4 py-3 text-sm font-medium text-white shadow-lg transition-transform focus:translate-y-0",
             text: "Skip to content",
         }),
-        el("div", { id: "offline-shell", class: "mx-auto flex min-h-screen max-w-6xl flex-col gap-6 p-6" }, [
+        el("div", { id: "offline-shell", class: "flex min-h-screen flex-col gap-6 p-6" }, [
             el("header", { class: "flex flex-wrap items-center justify-between gap-3" }, [
                 el("h1", { class: "text-lg font-semibold", text: "Notes" }),
                 el("div", { class: "flex flex-wrap items-center gap-3 text-sm" }, [

@@ -1207,6 +1207,30 @@ test('downloads an attachment owned by the user', function () {
         ->assertDownload('doc.pdf');
 });
 
+test('read only note view lists attachments with download links', function () {
+    notesTestTmpDisk();
+
+    $user = User::factory()->create();
+    $note = $user->notes()->create(['title' => 'Old', 'content' => 'old']);
+
+    $attachment = $note->attachments()->create([
+        'user_id' => $user->id,
+        'original_name' => 'doc.pdf',
+        'file_path' => 'note-attachments/'.$user->id.'/doc.pdf',
+        'mime_type' => 'application/pdf',
+        'file_size' => 24,
+    ]);
+
+    $this->actingAs($user);
+
+    Livewire::test('notes.index')
+        ->call('selectNote', $note->id)
+        ->assertSet('isEditing', false)
+        ->assertSeeHtml('data-test="view-attachment-download"')
+        ->assertSeeHtml(route('note-attachments.download', $attachment, false))
+        ->assertSeeHtml('doc.pdf');
+});
+
 test('forbids downloading another users attachment', function () {
     notesTestTmpDisk();
 
