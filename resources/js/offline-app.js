@@ -2911,18 +2911,18 @@ function mountShell() {
                                     value: uiState.search,
                                 }),
                             ]),
-                            el("div", { class: "space-y-1" }, [
-                                el("label", { for: "note-sort", class: "block text-xs font-medium text-zinc-400", text: "Sort by" }),
-                                el("select", {
-                                    id: "note-sort",
-                                    class: "min-h-11 w-full rounded-lg border px-4 py-2",
-                                }, [
-                                    el("option", { value: "newest", text: "Newest" }),
-                                    el("option", { value: "oldest", text: "Oldest" }),
-                                    el("option", { value: "title_az", text: "Title A-Z" }),
-                                    el("option", { value: "title_za", text: "Title Z-A" }),
+                                el("div", { class: "space-y-1" }, [
+                                    el("label", { for: "note-sort", class: "block text-xs font-medium text-zinc-400", text: "Sort by" }),
+                                    el("select", {
+                                        id: "note-sort",
+                                        class: "min-h-11 w-full rounded-lg border bg-zinc-900 px-4 py-2",
+                                    }, [
+                                        el("option", { value: "newest", text: "Newest" }),
+                                        el("option", { value: "oldest", text: "Oldest" }),
+                                        el("option", { value: "title_az", text: "Title A-Z" }),
+                                        el("option", { value: "title_za", text: "Title Z-A" }),
+                                    ]),
                                 ]),
-                            ]),
                         ]),
                         el("div", {
                             id: "notes-search-count",

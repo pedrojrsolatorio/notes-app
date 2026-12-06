@@ -21,13 +21,13 @@
             html { height: 100dvh; overflow: hidden; }
             body[data-app-shell] { height: 100dvh; overflow: hidden; }
             body[data-app-shell] #offline-shell { height: 100dvh; max-height: 100dvh; min-height: 0; overflow: hidden; }
-            body[data-app-shell] #main-content { display: flex; flex: 1 1 0%; height: 0; max-height: 100%; min-height: 0; overflow: hidden; }
+            body[data-app-shell] #offline-shell #main-content { display: flex; flex: 1 1 0%; height: 0; max-height: 100%; min-height: 0; overflow: hidden; }
             body[data-app-shell] #app-sidebar { min-height: 0; overflow-y: auto; }
-            body[data-app-shell] #main-content > section { flex: 1 1 auto; align-self: stretch; height: 100%; max-height: 100%; min-height: 0; overflow-y: auto; }
+            body[data-app-shell] #offline-shell #main-content > section { flex: 1 1 auto; align-self: stretch; height: 100%; max-height: 100%; min-height: 0; overflow-y: auto; }
         }
 
         @media (min-width: 1024px) {
-            body[data-app-shell] #main-content > section { display: grid; grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); align-items: stretch; gap: 1.5rem; overflow: hidden; }
+            body[data-app-shell] #offline-shell #main-content > section { display: grid; grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); align-items: stretch; gap: 1.5rem; overflow: hidden; }
             body[data-app-shell] #note-list-wrapper,
             body[data-app-shell] #editor-panel { height: 100%; max-height: 100%; min-height: 0; overflow-y: auto; }
             body[data-app-shell] #note-list { max-height: none; overflow: visible; }
